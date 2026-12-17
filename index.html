@@ -115,10 +115,10 @@ document.getElementById("message").textContent =
 await stopScanner();
 
 if (window.opener && !window.opener.closed) {
-  window.opener.postMessage({
-    type: "STUDENT_QR",
-    studentId: currentID
-  }, "https://script.google.com");
+ window.opener.postMessage({
+  type: "STUDENT_QR",
+  studentId: currentID
+}, "*");
 }
       }
     );
