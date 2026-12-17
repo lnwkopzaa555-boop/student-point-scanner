@@ -106,11 +106,20 @@ async function startScanner() {
       { facingMode: "environment" },
       { fps: 10, qrbox: 230 },
       async (decodedText) => {
-        currentID = decodedText.trim();
-        document.getElementById("result").textContent = currentID;
-        document.getElementById("message").textContent =
-          "สแกนสำเร็จ สามารถคัดลอกรหัสได้";
-        await stopScanner();
+       currentID = decodedText.trim();
+
+document.getElementById("result").textContent = currentID;
+document.getElementById("message").textContent =
+  "สแกนสำเร็จ กำลังส่งรหัสไปยังเว็บหลัก";
+
+await stopScanner();
+
+if (window.opener && !window.opener.closed) {
+  window.opener.postMessage({
+    type: "STUDENT_QR",
+    studentId: currentID
+  }, "https://script.google.com");
+}
       }
     );
 
