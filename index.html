@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student QR Scanner</title>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #17324d;
+}
+header {
+  background: #12345a;
+  color: white;
+  padding: 20px;
+  text-align: center;
+  font-size: 21px;
+  font-weight: bold;
+}
+.container {
+  max-width: 520px;
+  margin: 25px auto;
+  padding: 15px;
+}
+.card {
+  background: white;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 3px 12px #00000012;
+  margin-bottom: 16px;
+}
+h2 { margin-top: 0; }
+#reader {
+  width: 100%;
+  overflow: hidden;
+}
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 5px;
+  background: #145da0;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+button.gray { background: #64748b; }
+#result {
+  font-size: 25px;
+  font-weight: bold;
+  color: #145da0;
+  text-align: center;
+  padding: 15px;
+  background: #e8f0f8;
+  border-radius: 8px;
+}
+.center { text-align: center; }
+.muted { color: #64748b; }
+</style>
+</head>
+
+<body>
+<header>Student Point QR Scanner</header>
+
+<div class="container">
+  <div class="card">
+    <h2>สแกนบัตรนักเรียน</h2>
+    <p class="muted">อนุญาตให้เว็บไซต์ใช้กล้อง แล้วนำ QR Code มาไว้ในกรอบ</p>
+    <div id="reader"></div>
+    <div class="center">
+      <button onclick="startScanner()">เปิดกล้อง</button>
+      <button class="gray" onclick="stopScanner()">ปิดกล้อง</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>รหัสนักเรียนที่สแกนได้</h2>
+    <div id="result">ยังไม่มีข้อมูล</div>
+    <div class="center">
+      <button onclick="copyID()">คัดลอกรหัส</button>
+      <button class="gray" onclick="resetScanner()">สแกนคนถัดไป</button>
+    </div>
+    <p id="message" class="center muted"></p>
+  </div>
+</div>
+
+<script>
+let scanner = null;
+let currentID = "";
+let running = false;
+
+async function startScanner() {
+  if (running) return;
+
+  try {
+    if (!scanner) {
+      scanner = new Html5Qrcode("reader");
+    }
+
+    await scanner.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: 230 },
+      async (decodedText) => {
+        currentID = decodedText.trim();
+        document.getElementById("result").textContent = currentID;
+        document.getElementById("message").textContent =
+          "สแกนสำเร็จ สามารถคัดลอกรหัสได้";
+        await stopScanner();
+      }
+    );
+
+    running = true;
+  } catch (error) {
+    alert("เปิดกล้องไม่ได้ กรุณาตรวจสอบสิทธิ์กล้องและ HTTPS");
+  }
+}
+
+async function stopScanner() {
+  if (scanner && running) {
+    await scanner.stop();
+    running = false;
+  }
+}
+
+async function copyID() {
+  if (!currentID) {
+    alert("กรุณาสแกน QR ก่อน");
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(currentID);
+    alert("คัดลอกรหัสนักเรียนแล้ว");
+  } catch (error) {
+    alert("ไม่สามารถคัดลอกได้ กรุณาคัดลอกรหัสด้วยตนเอง");
+  }
+}
+
+async function resetScanner() {
+  await stopScanner();
+  currentID = "";
+  document.getElementById("result").textContent = "ยังไม่มีข้อมูล";
+  document.getElementById("message").textContent = "";
+  await startScanner();
+}
+</script>
+</body>
+</html>
